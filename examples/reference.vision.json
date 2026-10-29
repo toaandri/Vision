@@ -1,0 +1,77 @@
+{
+  "format_version": 1,
+  "name": "Séquence de référence",
+  "source_path": "sequence-reference.mp4",
+  "config": {
+    "model_path": "../models/yolo11n.pt",
+    "confidence": 0.35,
+    "nms_iou": 0.45,
+    "classes": [
+      0,
+      1,
+      2,
+      3,
+      5
+    ],
+    "device": "cpu",
+    "max_age": 15,
+    "min_hits": 1,
+    "association_iou": 0.2,
+    "tracker": "iou",
+    "image_size": 640
+  },
+  "zones": [],
+  "lines": [],
+  "rules": [
+    {
+      "id": "reference-line",
+      "name": "Passage central",
+      "kind": "line",
+      "points": [
+        [
+          640.0,
+          260.0
+        ],
+        [
+          640.0,
+          600.0
+        ]
+      ],
+      "target": "all",
+      "enabled": true,
+      "direction": "both",
+      "dwell_seconds": 3.0,
+      "hysteresis": 3.0,
+      "cooldown": 0.5
+    },
+    {
+      "id": "reference-zone",
+      "name": "Zone de présence",
+      "kind": "zone",
+      "points": [
+        [
+          320.0,
+          280.0
+        ],
+        [
+          850.0,
+          280.0
+        ],
+        [
+          850.0,
+          395.0
+        ],
+        [
+          320.0,
+          395.0
+        ]
+      ],
+      "target": "all",
+      "enabled": true,
+      "direction": "both",
+      "dwell_seconds": 1.0,
+      "hysteresis": 3.0,
+      "cooldown": 0.5
+    }
+  ]
+}

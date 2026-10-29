@@ -1,0 +1,340 @@
+CAHIER DES CHARGES FONCTIONNEL ET TECHNIQUE
+VISION — PLATEFORME D'ANALYSE VIDÉO ET DE SUIVI MULTIOBJETS
+Version 1.0 — Projet de Licence 3 informatique
+Date : 08 octobre 2026
+
+============================================================
+1. PRÉSENTATION GÉNÉRALE
+============================================================
+1.1 Nom : Vision.
+1.2 Nature : logiciel desktop d'analyse vidéo, de détection et de suivi multiobjets, d'analyse de trajectoires et de production d'événements configurables.
+1.3 Finalité : transformer des séquences vidéo en observations quantitatives vérifiables, sans reconnaissance d'identité personnelle.
+1.4 Public : étudiants, chercheurs, analystes de mobilité, utilisateurs souhaitant mesurer des flux sur des vidéos qu'ils sont autorisés à traiter.
+1.5 Objectif pédagogique : développer et évaluer un moteur de tracking, une architecture de traitement vidéo et un moteur de règles, plutôt que seulement intégrer un modèle préentraîné.
+1.6 Fonctionnement cible : local et hors ligne après installation des modèles.
+1.7 Périmètre initial : fichiers vidéo enregistrés. Webcam et flux RTSP dans les extensions avancées.
+
+============================================================
+2. OBJECTIFS ET CRITÈRES DE RÉUSSITE
+============================================================
+OBJ-01 Importer et analyser une vidéo localement.
+OBJ-02 Détecter plusieurs catégories d'objets dans les images.
+OBJ-03 Associer les détections dans le temps avec des identifiants temporaires de trajectoire.
+OBJ-04 Afficher en direct les boîtes, IDs, trajectoires et métriques.
+OBJ-05 Définir des zones et lignes de comptage sans coder.
+OBJ-06 Générer des événements et des statistiques exportables.
+OBJ-07 Comparer plusieurs configurations sur les mêmes séquences.
+OBJ-08 Documenter les limites, erreurs et performances.
+OBJ-09 Respecter la vie privée : pas de reconnaissance faciale, pas d'identification nominative.
+
+Critères de recette globaux : exécution d'un scénario complet depuis l'import jusqu'à l'export; tests reproductibles; mesures quantitatives; absence de perte silencieuse d'événements; documentation utilisateur et développeur.
+
+============================================================
+3. UTILISATEURS ET PARCOURS
+============================================================
+Rôles : utilisateur local, expérimentateur, administrateur technique de l'installation (pas de gestion de comptes requise).
+Parcours P1 : ouvrir une vidéo > sélectionner le modèle > analyser > visualiser > exporter.
+Parcours P2 : dessiner une ligne > définir le sens > analyser > consulter le nombre de passages.
+Parcours P3 : dessiner une zone > définir une règle de durée > analyser > inspecter les événements.
+Parcours P4 : exécuter deux trackers sur la même vidéo annotée > comparer précision et vitesse.
+Parcours P5 (avancé) : brancher une caméra > visualiser le flux > gérer une interruption.
+
+============================================================
+4. EXIGENCES FONCTIONNELLES — IMPORT ET LECTURE
+============================================================
+F-001 [MVP] Importer une vidéo par sélecteur de fichier.
+F-002 [MVP] Prendre en charge au minimum MP4/H.264 lorsque les codecs sont disponibles.
+F-003 [MVP] Afficher résolution, durée, fréquence d'images et codec lorsque détectables.
+F-004 [MVP] Lire, mettre en pause, reprendre et arrêter la lecture.
+F-005 [MVP] Naviguer dans la timeline et avancer image par image.
+F-006 [MVP] Afficher la position temporelle et le numéro de frame.
+F-007 [MVP] Signaler les fichiers illisibles ou corrompus.
+F-008 [MVP] Préserver les timestamps pour les calculs temporels.
+F-009 [AVANCÉ] Importer plusieurs vidéos dans une file de traitement.
+F-010 [AVANCÉ] Lire un flux webcam.
+F-011 [AVANCÉ] Lire un flux RTSP autorisé.
+F-012 [AVANCÉ] Reconnecter les flux interrompus avec signalement des pertes.
+F-013 [AVANCÉ] Configurer résolution de traitement et fréquence d'échantillonnage.
+F-014 [AVANCÉ] Traitement différé en lot sans rendu continu.
+
+============================================================
+5. EXIGENCES — DÉTECTION D'OBJETS
+============================================================
+F-015 [MVP] Charger un modèle de détection local compatible.
+F-016 [MVP] Détecter personnes, voitures, bus, motos, vélos selon les classes du modèle.
+F-017 [MVP] Afficher boîtes englobantes, classe et score de confiance.
+F-018 [MVP] Configurer le seuil de confiance.
+F-019 [MVP] Configurer le seuil de suppression des doublons (NMS), si applicable.
+F-020 [MVP] Filtrer les classes à analyser.
+F-021 [MVP] Journaliser la version et les paramètres du modèle.
+F-022 [AVANCÉ] Comparer deux modèles de détection.
+F-023 [AVANCÉ] Charger des modèles ONNX compatibles.
+F-024 [AVANCÉ] Choisir CPU/GPU selon disponibilité et compatibilité.
+F-025 [AVANCÉ] Configurer des régions d'intérêt pour réduire les calculs.
+F-026 [AVANCÉ] Exporter les détections par frame en JSON/CSV.
+
+============================================================
+6. EXIGENCES — SUIVI MULTIOBJETS (COEUR TECHNIQUE)
+============================================================
+F-027 [MVP] Assigner un identifiant de trajectoire aux objets suivis.
+F-028 [MVP] Associer les détections d'une frame à la suivante.
+F-029 [MVP] Prédire les positions avec un filtre de Kalman ou équivalent documenté.
+F-030 [MVP] Calculer un coût d'association (IoU, distance, etc.).
+F-031 [MVP] Résoudre l'affectation avec algorithme hongrois ou méthode justifiée.
+F-032 [MVP] Créer, confirmer, perdre et terminer des trajectoires.
+F-033 [MVP] Paramétrer l'âge maximal des pistes perdues.
+F-034 [MVP] Éviter la réutilisation ambiguë d'identifiants dans une session.
+F-035 [MVP] Afficher les trajectoires historiques et la direction de déplacement.
+F-036 [MVP] Sauvegarder les positions horodatées de chaque piste.
+F-037 [MVP] Gérer les images sans détection.
+F-038 [AVANCÉ] Comparer tracker maison à SORT, ByteTrack ou autre baseline.
+F-039 [AVANCÉ] Améliorer la réassociation après occultation.
+F-040 [AVANCÉ] Ajouter un filtre de similarité d'apparence non biométrique.
+F-041 [AVANCÉ] Détecter et quantifier les changements d'identifiant.
+F-042 [AVANCÉ] Rejouer une analyse avec les mêmes paramètres.
+
+============================================================
+7. EXIGENCES — ANALYSE SPATIALE ET TEMPORELLE
+============================================================
+F-043 [MVP] Calculer le déplacement et la direction dans le plan image.
+F-044 [MVP] Calculer la durée de présence visible d'une trajectoire.
+F-045 [MVP] Définir des lignes de franchissement orientées.
+F-046 [MVP] Compter les passages par classe et direction.
+F-047 [MVP] Définir des zones polygonales.
+F-048 [MVP] Détecter entrée et sortie de zone.
+F-049 [MVP] Mesurer le temps passé dans une zone.
+F-050 [MVP] Éviter le double comptage via état des trajectoires et hystérésis.
+F-051 [MVP] Afficher des compteurs temporels et par catégorie.
+F-052 [AVANCÉ] Produire des cartes de chaleur de présence et de déplacement.
+F-053 [AVANCÉ] Détecter immobilité prolongée et congestion locale.
+F-054 [AVANCÉ] Estimer les vitesses réelles uniquement après calibration géométrique valide.
+F-055 [AVANCÉ] Définir une homographie ou échelle métrique avec points de référence.
+F-056 [AVANCÉ] Signaler explicitement les vitesses non calibrées comme pixels/seconde.
+F-057 [AVANCÉ] Analyser plusieurs zones et leurs relations.
+
+============================================================
+8. EXIGENCES — ÉDITEUR DE RÈGLES ET ÉVÉNEMENTS
+============================================================
+F-058 [MVP] Dessiner, modifier, nommer et supprimer une ligne de comptage.
+F-059 [MVP] Dessiner, modifier, nommer et supprimer une zone polygonale.
+F-060 [MVP] Associer à chaque règle une classe d'objet cible.
+F-061 [MVP] Définir une direction de franchissement.
+F-062 [MVP] Définir une durée minimale de présence.
+F-063 [MVP] Activer ou désactiver les règles individuellement.
+F-064 [MVP] Générer un événement horodaté avec règle, piste, classe et source.
+F-065 [MVP] Afficher la liste filtrable des événements.
+F-066 [MVP] Cliquer un événement pour retrouver son instant vidéo.
+F-067 [MVP] Sauvegarder et recharger les règles avec un projet.
+F-068 [AVANCÉ] Composer plusieurs conditions avec ET/OU et fenêtres temporelles.
+F-069 [AVANCÉ] Éditeur visuel de règles sans programmation.
+F-070 [AVANCÉ] Détecter sens interdit, occupation excessive ou comptage multi-lignes.
+F-071 [AVANCÉ] Paramétrer les temporisations anti-rebond.
+F-072 [AVANCÉ] Produire des alertes locales non intrusives.
+F-073 [AVANCÉ] Exporter les règles dans un format JSON versionné.
+
+============================================================
+9. EXIGENCES — INTERFACE UTILISATEUR
+============================================================
+F-074 [MVP] Interface desktop avec panneau vidéo central.
+F-075 [MVP] Contrôles lecture/pause, timeline, zoom et navigation image.
+F-076 [MVP] Panneau de paramètres du détecteur et du tracker.
+F-077 [MVP] Superposer boîtes, classes, IDs et trajectoires.
+F-078 [MVP] Permettre de masquer chaque couche d'annotation.
+F-079 [MVP] Panneau d'édition des zones et lignes.
+F-080 [MVP] Panneau d'événements et compteurs.
+F-081 [MVP] Barre d'état indiquant traitement, progression et erreurs.
+F-082 [MVP] Afficher FPS de lecture et FPS de traitement séparément.
+F-083 [MVP] Préserver la réactivité de l'interface pendant l'analyse.
+F-084 [AVANCÉ] Afficher des graphiques temporels interactifs.
+F-085 [AVANCÉ] Offrir des espaces de travail enregistrables.
+F-086 [AVANCÉ] Mode comparaison côte à côte.
+F-087 [AVANCÉ] Raccourcis clavier et thème sombre/clair.
+
+============================================================
+10. EXIGENCES — DONNÉES, PROJETS ET EXPORT
+============================================================
+F-088 [MVP] Enregistrer un projet avec chemin de la source, paramètres, zones et règles.
+F-089 [MVP] Enregistrer les métadonnées de session et versions des composants.
+F-090 [MVP] Stocker trajectoires et événements localement.
+F-091 [MVP] Exporter les comptages et événements en CSV.
+F-092 [MVP] Exporter les résultats structurés en JSON.
+F-093 [MVP] Exporter une vidéo annotée avec ses superpositions.
+F-094 [MVP] Générer un récapitulatif des paramètres utilisés.
+F-095 [MVP] Signaler les exports incomplets et les erreurs de disque.
+F-096 [AVANCÉ] Générer un rapport PDF de synthèse.
+F-097 [AVANCÉ] Importer/exporter une configuration d'expérience.
+F-098 [AVANCÉ] Exporter graphiques, heatmaps et trajectoires.
+F-099 [AVANCÉ] Anonymiser visuellement les personnes dans les exports (floutage approprié).
+F-100 [AVANCÉ] Politique de rétention et suppression des analyses locales.
+
+============================================================
+11. EXIGENCES — LABORATOIRE D'ÉVALUATION
+============================================================
+F-101 [MVP] Définir un protocole reproductible avec vidéo et paramètres fixés.
+F-102 [MVP] Mesurer latence par frame, FPS de traitement et mémoire utilisée.
+F-103 [MVP] Mesurer précision du comptage sur des séquences annotées.
+F-104 [MVP] Comparer deux configurations et exporter un tableau de résultats.
+F-105 [MVP] Documenter les jeux de test et conditions matérielles.
+F-106 [AVANCÉ] Calculer MOTA, IDF1 et HOTA si annotations compatibles disponibles.
+F-107 [AVANCÉ] Quantifier les changements d'identité et les trajectoires fragmentées.
+F-108 [AVANCÉ] Comparer trackers sur plusieurs scènes : foule, occultations, faible lumière.
+F-109 [AVANCÉ] Réaliser des tests de charge sur résolution et nombre d'objets.
+F-110 [AVANCÉ] Produire un rapport comparatif automatiquement.
+F-111 [AVANCÉ] Évaluer robustesse aux pertes de frames et changements de cadence.
+
+============================================================
+12. EXIGENCES NON FONCTIONNELLES
+============================================================
+NF-001 Architecture modulaire séparant décodage, détection, tracking, règles, stockage et UI.
+NF-002 Traitement asynchrone : aucune opération lourde sur le thread UI.
+NF-003 Paramètres, modèles et versions enregistrés pour reproductibilité.
+NF-004 Journalisation des erreurs sans exposer inutilement les données vidéo.
+NF-005 Résilience aux frames manquantes et aux vidéos corrompues.
+NF-006 Contrôle mémoire : buffers bornés et nettoyage des ressources.
+NF-007 Compatibilité cible Windows; Linux en option selon tests.
+NF-008 Fonctionnement local par défaut, sans transmission automatique de vidéo.
+NF-009 Interface compréhensible, messages d'erreur explicites.
+NF-010 Installation documentée, dépendances et licences identifiées.
+NF-011 Tests unitaires pour tracking, géométrie, règles et sérialisation.
+NF-012 Tests d'intégration sur vidéos de référence.
+NF-013 Sécurité des chemins de fichiers et validation des entrées.
+NF-014 Respect des droits sur les vidéos, modèles et jeux de données.
+NF-015 Documentation claire des limites et risques de faux positifs.
+NF-016 Pas de reconnaissance faciale ni d'identification nominative dans le périmètre.
+NF-017 Traitement de vidéos de personnes uniquement avec base légale/autorisation appropriée.
+NF-018 Identifiants de suivi temporaires, non assimilés à une identité réelle.
+NF-019 Débit cible à définir et mesurer sur matériel disponible; aucune garantie FPS universelle.
+NF-020 Séparation FPS d'affichage, FPS d'inférence et temps réel de la vidéo.
+
+============================================================
+13. ARCHITECTURE LOGICIELLE PROPOSÉE
+============================================================
+Module A : ingestion vidéo (OpenCV/FFmpeg), timestamps et buffers.
+Module B : prétraitement (resize, normalisation, ROI).
+Module C : détection (YOLO ou modèle ONNX compatible).
+Module D : tracking maison (Kalman, IoU, affectation, cycle de vie des pistes).
+Module E : analyse spatiale (trajectoires, lignes, zones, métriques).
+Module F : moteur de règles (conditions, états, événements).
+Module G : stockage local (SQLite, fichiers JSON/CSV).
+Module H : interface desktop (PySide6 / Qt).
+Module I : laboratoire de benchmark (mesures, comparaison, rapports).
+Module J [avancé] : connecteurs webcam/RTSP et reprise sur erreur.
+
+Flux : source vidéo -> décodage -> prétraitement -> détection -> tracking -> analyse/règles -> stockage -> interface/exports.
+Le moteur de suivi doit être testable indépendamment de l'interface graphique.
+
+============================================================
+14. TECHNOLOGIES ENVISAGÉES
+============================================================
+Python 3, OpenCV, NumPy, SciPy, PySide6, SQLite.
+Détection : YOLO préentraîné ou ONNX Runtime, sous réserve des licences.
+Suivi : filtre de Kalman, coût IoU/distance, algorithme hongrois.
+Visualisation : PyQtGraph ou graphiques Qt.
+Évaluation : métriques MOT, scripts de benchmark, annotations de référence.
+Accélération : GPU NVIDIA si compatible, sinon mode CPU.
+Tests : pytest; qualité : lint, typage et CI locale ou distante.
+
+============================================================
+15. MODÈLE DE DONNÉES LOGIQUE
+============================================================
+VideoSource : id, chemin, type, fps, largeur, hauteur, durée.
+AnalysisSession : id, source_id, modèle, paramètres, horodatage, statut.
+Detection : session_id, frame, classe, confiance, bbox.
+Track : session_id, track_id, classe, début, fin, état.
+TrackPoint : track_id, frame, timestamp, x, y, bbox.
+Zone : id, projet_id, nom, sommets.
+Line : id, projet_id, nom, points, sens.
+Rule : id, projet_id, type, cible, paramètres, activée.
+Event : id, session_id, rule_id, track_id, timestamp, type, données.
+BenchmarkRun : id, configuration, jeu_test, métriques, machine.
+Project : id, nom, version_format, références_sources, configuration.
+
+============================================================
+16. CAS D'USAGE ET SCÉNARIOS DE VALIDATION
+============================================================
+T-01 Vidéo lisible : import, lecture et analyse terminés sans crash.
+T-02 Vidéo corrompue : erreur explicite et application toujours utilisable.
+T-03 Objet visible sur plusieurs frames : piste stable en conditions simples.
+T-04 Occultation courte : piste conservée ou perte correctement signalée.
+T-05 Ligne orientée : passage compté une fois dans le bon sens.
+T-06 Oscillation près de la ligne : absence de comptages répétés injustifiés.
+T-07 Zone : entrée, séjour et sortie correctement horodatés.
+T-08 Règle de durée : événement généré après seuil défini.
+T-09 Export : valeurs cohérentes avec les événements affichés.
+T-10 Paramètres : réouverture du projet avec zones/règles conservées.
+T-11 Benchmark : mêmes entrées et configurations reproductibles.
+T-12 Forte densité : comportement dégradé mesuré, sans blocage UI.
+T-13 Webcam/RTSP [avancé] : déconnexion gérée et notifiée.
+T-14 Confidentialité : aucun envoi réseau non sollicité de contenu vidéo.
+
+============================================================
+17. PLAN DE DÉVELOPPEMENT (6 MOIS)
+============================================================
+Mois 1 : cadrage, architecture, lecture vidéo, UI initiale, premier détecteur.
+Mois 2 : implémentation du tracker maison, tests unitaires et visualisation.
+Mois 3 : trajectoires, lignes, zones, comptage, données locales.
+Mois 4 : moteur de règles, éditeur, événements, sauvegarde et exports.
+Mois 5 : laboratoire de benchmark, optimisation, tests de robustesse.
+Mois 6 : recette, documentation, mémoire, démonstration, corrections.
+
+Priorité absolue : chaîne complète et fiable sur vidéos enregistrées.
+Les flux temps réel multi-caméras, le suivi d'apparence, l'éditeur logique avancé et les rapports PDF sont des extensions si le calendrier le permet.
+
+============================================================
+18. RISQUES ET MESURES D'ATTÉNUATION
+============================================================
+R-01 Modèle trop lent : résolution réduite, inférence espacée, ONNX/GPU.
+R-02 Changement d'identité : paramètres de gating, tests d'occultation.
+R-03 Comptage erroné : hystérésis, direction et tests synthétiques.
+R-04 Vidéos peu représentatives : jeux de test variés et annotés.
+R-05 Charge GPU/mémoire : files bornées et profiling.
+R-06 Portée excessive : fonctionnalités avancées conditionnées au MVP.
+R-07 Données personnelles : traitement local, minimisation et anonymisation.
+R-08 Dépendances/licences : vérification préalable des conditions d'usage.
+
+============================================================
+19. LIVRABLES
+============================================================
+L-01 Code source et historique de version.
+L-02 Exécutable ou procédure d'installation reproductible.
+L-03 Manuel utilisateur et guide de configuration.
+L-04 Documentation d'architecture et schéma des modules.
+L-05 Cahier de tests et résultats de recette.
+L-06 Jeux de vidéos de démonstration utilisables légalement.
+L-07 Benchmarks et graphiques comparatifs.
+L-08 Mémoire de L3 et support de soutenance.
+L-09 Vidéo de démonstration facultative.
+
+============================================================
+20. DÉMONSTRATION DE SOUTENANCE
+============================================================
+1. Ouvrir une vidéo et montrer la détection et les identifiants.
+2. Afficher les trajectoires et provoquer une pause/avance image.
+3. Dessiner une ligne et une zone; configurer deux règles.
+4. Lancer l'analyse et inspecter les événements générés.
+5. Exporter les comptages et la vidéo annotée.
+6. Comparer le tracker développé à une baseline sur un jeu annoté.
+7. Présenter les métriques, les échecs connus et les limites.
+
+============================================================
+21. HORS PÉRIMÈTRE INITIAL
+============================================================
+- Reconnaissance faciale ou identification de personnes réelles.
+- Prédiction d'intentions individuelles ou décisions automatisées sur des personnes.
+- Garantie de précision en toutes conditions.
+- Surveillance massive de caméras distantes.
+- Entraînement d'un grand modèle de détection depuis zéro.
+- Application mobile et infrastructure cloud obligatoires.
+
+============================================================
+22. DÉCISIONS À CONFIRMER AVANT IMPLÉMENTATION
+============================================================
+D-01 Système d'exploitation principal : Windows ou Linux.
+D-02 Priorité vidéo enregistrée seule ou webcam dès le MVP.
+D-03 Classes d'objets prioritaires.
+D-04 Jeux de données et vidéos disponibles légalement.
+D-05 GPU et mémoire RAM réellement disponibles.
+D-06 Niveau d'exigence pour les métriques MOT annotées.
+D-07 Format des projets et choix final des bibliothèques.
+
+FIN DU CAHIER DES CHARGES — VISION v1.0

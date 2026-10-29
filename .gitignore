@@ -1,0 +1,80 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+build/
+dist/
+.eggs/
+*.manifest
+*.spec
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache-files-*/
+pytest-cache-files-*/
+
+# Editors / IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs / temp
+*.log
+tmp/
+*.tmp
+*.temp
+
+# Runtime / local state
+.runtime/
+.tools/
+
+# Data / models (keep placeholders)
+data/*
+!data/.gitkeep
+models/*
+!models/README.md
+!models/.gitkeep
+*.pt
+*.onnx
+*.sqlite3
+*.db
+
+# Ultralytics
+Ultralytics/
+runs/
+
+# Outputs
+output/
+
+# GitHub / CI local
+.github/workflows/*.local.yml
+
+# Misc
+*.bak
+*.orig
+*.rej
+" filePath">
+D:\Ecole\Maharavo\Vision\.gitignore
