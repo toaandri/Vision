@@ -1,10 +1,9 @@
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtGui import QColor, QIcon, QLinearGradient, QPainter, QRadialGradient
+from PySide6.QtGui import QColor, QIcon, QPainter
 from PySide6.QtWidgets import (
     QFrame,
-    QGraphicsDropShadowEffect,
     QLabel,
     QPushButton,
     QSizePolicy,
@@ -52,31 +51,15 @@ class NavigationButton(QPushButton):
         super().focusOutEvent(event)
 
 
-def glass(widget, name="glass"):
+def panel(widget, name="panel"):
     widget.setObjectName(name)
-    shadow = QGraphicsDropShadowEffect(widget)
-    shadow.setBlurRadius(28)
-    shadow.setOffset(0, 7)
-    shadow.setColor(QColor(25, 61, 78, 22))
-    widget.setGraphicsEffect(shadow)
     return widget
 
 
-class GlassBackground(QWidget):
+class WorkspaceBackground(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
-        gradient = QLinearGradient(0, 0, self.width(), self.height())
-        gradient.setColorAt(0, QColor("#e8f3f3"))
-        gradient.setColorAt(1, QColor("#edf0f7"))
-        painter.fillRect(self.rect(), gradient)
-        for x, y, radius, color in [
-            (self.width() * 0.68, 80, 440, QColor(132, 204, 214, 72)),
-            (self.width() * 0.38, self.height() * 0.95, 410, QColor(133, 166, 208, 46)),
-        ]:
-            halo = QRadialGradient(x, y, radius)
-            halo.setColorAt(0, color)
-            halo.setColorAt(1, QColor(color.red(), color.green(), color.blue(), 0))
-            painter.fillRect(self.rect(), halo)
+        painter.fillRect(self.rect(), QColor("#eef1f3"))
 
 
 class ElidedLabel(QLabel):

@@ -23,11 +23,11 @@ from PySide6.QtWidgets import (
 
 from vision.ui.surfaces import (
     ElidedLabel,
-    GlassBackground,
     NavigationButton,
+    WorkspaceBackground,
     divider,
-    glass,
     icon,
+    panel,
     property_value,
     text_value,
 )
@@ -223,7 +223,7 @@ class VisionShell:
         history.setParent(None)
         self.result_tabs = result_tabs
         self.workspace = workspace
-        glass(workspace, "viewerGlass")
+        panel(workspace, "viewerPanel")
         workspace.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         title_layout = workspace.layout().itemAt(0).layout()
         title_layout.itemAt(0).widget().setText("Aperçu vidéo")
@@ -281,7 +281,7 @@ class VisionShell:
         owner.statusBar().addPermanentWidget(owner.performance)
         owner.performance.setObjectName("subtitle")
         owner.progress.setFixedHeight(5)
-        root = GlassBackground()
+        root = WorkspaceBackground()
         root_layout = QHBoxLayout(root)
         root_layout.setContentsMargins(14, 14, 14, 10)
         root_layout.setSpacing(22)
@@ -388,7 +388,7 @@ class VisionShell:
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.setChildrenCollapsible(False)
         splitter.addWidget(workspace)
-        inspector = glass(QFrame(), "inspectorGlass")
+        inspector = panel(QFrame(), "inspectorPanel")
         inspector.setMinimumWidth(285)
         inspector.setMaximumWidth(380)
         inspector_layout = QVBoxLayout(inspector)
@@ -406,7 +406,7 @@ class VisionShell:
         self.inspector_tabs.currentChanged.connect(self.inspector_changed)
         atelier_layout.addWidget(splitter, 1)
         self.stack.addWidget(atelier)
-        glass(results)
+        panel(results, "resultsPanel")
         results.setMinimumWidth(0)
         results.setMaximumWidth(16777215)
         results.layout().itemAt(0).widget().setText("Événements et comptages")
@@ -423,7 +423,7 @@ class VisionShell:
         results.layout().insertWidget(3, owner.review_video, alignment=Qt.AlignmentFlag.AlignRight)
         owner.review_video.hide()
         self.stack.addWidget(results)
-        session_page = glass(QFrame())
+        session_page = panel(QFrame())
         session_layout = QVBoxLayout(session_page)
         session_layout.setContentsMargins(20, 18, 20, 16)
         session_layout.addWidget(text("Vos analyses enregistrées", "section"))
@@ -436,7 +436,7 @@ class VisionShell:
         self.stack.addWidget(session_page)
         content.addWidget(self.stack, 1)
         metrics = QFrame()
-        metrics.setObjectName("metricsGlass")
+        metrics.setObjectName("metricsPanel")
         row = QHBoxLayout(metrics)
         row.setContentsMargins(18, 10, 18, 10)
         row.setSpacing(15)
